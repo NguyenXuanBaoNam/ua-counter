@@ -1,0 +1,25 @@
+- hosts: all
+  become: yes
+  tasks:
+    - name: Install packages
+      apt: name={{ item }} state=present update_cache=yes
+      with_items:
+        - python-pip
+        - redis-server
+        - nginx
+        - supervisor
+
+    - name: Copy app
+      copy: src=./app.py dest=/home/ubuntu/ua-counter/app.py
+
+    - name: Copy configs
+      copy: src=./{{ item }} dest=/etc/{{ item }}
+      with_items:
+        - nginx.conf
+        - supervisord.conf
+
+    - name: Install Python deps
+      pip: requirements=/home/ubuntu/ua-counter/requirements.txt
+
+    - name: Restart supervisor
+      command: supervisorctl reload
